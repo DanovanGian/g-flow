@@ -71,7 +71,7 @@ func (h *PeriodHandler) Create(c *gin.Context) {
 }
 
 func (h *PeriodHandler) Detail(c *gin.Context) {
-	period, err := findPeriod(h.DB.Preload("Budgets").Preload("Incomes"), c)
+	period, err := findPeriod(h.DB.Preload("Budgets.Expenses").Preload("Incomes"), c)
 	if err != nil {
 		respondError(c, err)
 		return
