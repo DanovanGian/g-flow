@@ -38,7 +38,7 @@ func findBudget(db *gorm.DB, c *gin.Context) (models.Budget, models.Period, erro
 	if err := db.Where("id = ?", c.Param("id")).First(&budget).Error; err != nil {
 		return budget, period, notFound
 	}
-	if err := db.Where("id = ? AND user_id = ?", budget.PeriodID, c.GetUint("user_id")).First(&period).Error; err != nil {
+	if err := db.Session(&gorm.Session{NewDB: true}).Where("id = ? AND user_id = ?", budget.PeriodID, c.GetUint("user_id")).First(&period).Error; err != nil {
 		return budget, period, notFound
 	}
 	return budget, period, nil
