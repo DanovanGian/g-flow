@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { api } from '../lib/api'
+import BudgetCard from "../components/BudgetCard"
+import Notifications from "../components/Notifications"
 import { rupiah, type Period, type PeriodDetail, type Segment } from '../lib/types'
 
 const input = 'rounded-lg border border-slate-300 bg-white px-3 py-2'
@@ -71,6 +73,7 @@ export default function Dashboard() {
         </header>
 
         {error && <p className="text-sm text-red-600">{error}</p>}
+        <Notifications data={detail} />
 
         <div className="flex gap-2">
           <select value={periodId ?? ''} onChange={(e) => setPeriodId(Number(e.target.value))} className={input}>
@@ -143,25 +146,9 @@ export default function Dashboard() {
               </section>
             )}
 
-            {(detail.period.budgets ?? []).map((b) => {
-              const spent = (b.expenses ?? []).reduce((sum, x) => sum + x.amount, 0)
-              const percent = Math.round((spent / b.allocated) * 100)
-              const color = percent >= 100 ? 'bg-red-500' : percent >= 80 ? 'bg-amber-500' : 'bg-emerald-500'
-              return (
-                <section key={b.id} className={card}>
-                  <div className="flex justify-between">
-                    <b>{segments.find((s) => s.id === b.segment_id)?.name}</b>
-                    <span>{percent}%</span>
-                  </div>
-                  <div className="my-2 h-2 rounded-full bg-slate-200">
-                    <div className={`h-2 rounded-full ${color}`} style={{ width: `${Math.min(percent, 100)}%` }} />
-                  </div>
-                  <p className="text-sm text-slate-500">
-                    {rupiah(spent)} dari {rupiah(b.allocated)}, sisa {rupiah(b.allocated - spent)}
-                  </p>
-                </section>
-              )
-            })}
+            {(detail.period.budgets ?? []).map((b) => (
+              <BudgetCard key={b.id} budget={b} name={segments.find((s) => s.id === b.segment_id)?.name} open={open} onSaved={reload} />
+            ))}
           </>
         )}
       </div>
