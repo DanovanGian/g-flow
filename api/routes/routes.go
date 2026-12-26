@@ -15,6 +15,8 @@ func Setup(r *gin.Engine, db *gorm.DB) {
 	period := &handlers.PeriodHandler{DB: db}
 	income := &handlers.IncomeHandler{DB: db}
 	budget := &handlers.BudgetHandler{DB: db}
+	expense := &handlers.ExpenseHandler{DB: db}
+	notification := &handlers.NotificationHandler{DB: db}
 
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
@@ -37,4 +39,11 @@ func Setup(r *gin.Engine, db *gorm.DB) {
 	private.GET("/periods/:id", period.Detail)
 	private.POST("/periods/:id/incomes", income.Create)
 	private.PUT("/periods/:id/budgets", budget.Set)
+
+	private.GET("/budgets/:id/expenses", expense.List)
+	private.POST("/budgets/:id/expenses", expense.Create)
+	private.GET("/expenses/:id/proof", expense.Proof)
+
+	private.GET("/notifications", notification.List)
+	private.PUT("/notifications/:id/read", notification.Read)
 }
