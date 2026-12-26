@@ -3,11 +3,10 @@ import { api } from '../lib/api'
 import { rupiah } from '../lib/types'
 
 type Item = { id: number; name: string; price: number; priority: number; collected: number; shortage: number }
-type Props = { periodId: number; open: boolean; data: unknown; onSaved: () => Promise<void> }
 
 const input = 'rounded-lg border border-slate-300 px-3 py-2'
 
-export default function Savings({ periodId, open, data, onSaved }: Props) {
+export default function SavingsPage() {
   const [balance, setBalance] = useState(0)
   const [items, setItems] = useState<Item[]>([])
   const [error, setError] = useState('')
@@ -20,7 +19,7 @@ export default function Savings({ periodId, open, data, onSaved }: Props) {
 
   useEffect(() => {
     load().catch((err: Error) => setError(err.message))
-  }, [load, data])
+  }, [load])
 
   async function run(action: () => Promise<unknown>) {
     setError('')
@@ -45,42 +44,28 @@ export default function Savings({ periodId, open, data, onSaved }: Props) {
     })
   }
 
-  function changePriority(item: Item, priority: number) {
-    if (priority < 1 || priority === item.priority) return
-    run(() => api(`/wishlists/${item.id}`, {
+  function changePriority(w: Item, priority: number) {
+    if (priority < 1 || priority === w.priority) return
+    run(() => api(`/wishlists/${w.id}`, {
       method: 'PUT',
-      body: JSON.stringify({ name: item.name, price: item.price, priority }),
+      body: JSON.stringify({ name: w.name, price: w.price, priority }),
     }))
-  }
-
-  function closeMonth() {
-    if (!confirm('Tutup bulan ini? Tindakan ini tidak bisa dibatalkan.')) return
-    run(async () => {
-      await api(`/periods/${periodId}/close`, { method: 'POST' })
-      await onSaved()
-    })
   }
 
   return (
     <>
-      {open && (
-        <button onClick={closeMonth} className="w-full rounded-lg border border-red-300 bg-white py-2 text-red-600">
-          Tutup bulan
-        </button>
-      )}
+      <section className="rounded-2xl bg-emerald-600 p-4 text-white shadow">
+        <p className="text-sm">Total tabungan</p>
+        <b className="text-2xl">{rupiah(balance)}</b>
+      </section>
 
       <section className="space-y-3 rounded-2xl bg-white p-4 shadow">
-        <div className="flex justify-between">
-          <b>Tabungan</b>
-          <b className="text-emerald-600">{rupiah(balance)}</b>
-        </div>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-
         <form onSubmit={add} className="flex flex-wrap gap-2">
           <input name="name" placeholder="Barang impian" required maxLength={100} className={input} />
           <input name="price" type="number" min="1" placeholder="Harga" required className={input} />
           <button className="rounded-lg bg-emerald-600 px-4 py-2 text-white">Tambah wishlist</button>
         </form>
+        {error && <p className="text-sm text-red-600">{error}</p>}
 
         {items.map((w) => (
           <div key={w.id} className="space-y-1 border-t border-slate-100 pt-2">
