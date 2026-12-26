@@ -11,6 +11,7 @@ import (
 
 func Setup(r *gin.Engine, db *gorm.DB) {
 	auth := &handlers.AuthHandler{DB: db}
+	segment := &handlers.SegmentHandler{DB: db}
 
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
@@ -22,4 +23,9 @@ func Setup(r *gin.Engine, db *gorm.DB) {
 
 	private := api.Group("", middleware.Auth())
 	private.GET("/me", auth.Me)
+
+	private.GET("/segments", segment.List)
+	private.POST("/segments", segment.Create)
+	private.PUT("/segments/:id", segment.Update)
+	private.DELETE("/segments/:id", segment.Delete)
 }
