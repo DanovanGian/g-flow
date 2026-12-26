@@ -60,5 +60,8 @@ func ClosePeriod(tx *gorm.DB, period models.Period) (int64, error) {
 			return 0, err
 		}
 	}
+	if err := NotifyClose(tx, period, total); err != nil {
+		return 0, err
+	}
 	return total, tx.Model(&period).Update("status", "closed").Error
 }
