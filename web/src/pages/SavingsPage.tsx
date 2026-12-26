@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '../lib/api'
 import { rupiah } from '../lib/types'
+import SavingsHistory from "../components/SavingsHistory"
 
 type Item = { id: number; name: string; price: number; priority: number; collected: number; shortage: number }
 
@@ -104,6 +105,7 @@ export default function SavingsPage() {
           </div>
         ))}
       </section>
+      <SavingsHistory data={items} />
     </>
   )
 }
