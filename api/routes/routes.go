@@ -46,6 +46,10 @@ func Setup(r *gin.Engine, db *gorm.DB) {
 	private.GET("/budgets/:id/expenses", expense.List)
 	private.POST("/budgets/:id/expenses", expense.Create)
 	private.GET("/expenses/:id/proof", expense.Proof)
+	private.PUT("/expenses/:id", expense.Update)
+	private.DELETE("/expenses/:id", expense.Delete)
+	private.PUT("/incomes/:id", income.Update)
+	private.DELETE("/incomes/:id", income.Delete)
 
 	private.GET("/notifications", notification.List)
 	private.PUT("/notifications/:id/read", notification.Read)

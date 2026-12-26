@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { api } from '../lib/api'
 import { rupiah, type Budget } from '../lib/types'
+import ExpenseRow from "./ExpenseRow"
 
 type Expense = { id: number; amount: number; note: string; proof_url: string | null; no_proof_reason: string | null }
 type Props = { budget: Budget; name?: string; open: boolean; onSaved: () => Promise<void> }
@@ -83,12 +84,7 @@ export default function BudgetCard({ budget, name, open, onSaved }: Props) {
       )}
 
       {history?.map((x) => (
-        <div key={x.id} className="flex justify-between border-t border-slate-100 pt-2 text-sm">
-          <span>{x.note || 'Tanpa catatan'}: {rupiah(x.amount)}</span>
-          {x.proof_url
-            ? <button onClick={() => showProof(x.id)} className="text-emerald-600">Lihat bukti</button>
-            : <span className="text-slate-400">{x.no_proof_reason}</span>}
-        </div>
+        <ExpenseRow key={x.id} expense={x} open={open} onProof={showProof} onChanged={async () => { await loadHistory(); await onSaved() }} />
       ))}
     </section>
   )

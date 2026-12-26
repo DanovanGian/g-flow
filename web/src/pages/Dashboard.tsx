@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import BudgetCard from '../components/BudgetCard'
 import Notifications from '../components/Notifications'
+import IncomeList from "../components/IncomeList"
 import { api } from '../lib/api'
 import { rupiah, type Period, type PeriodDetail, type Segment } from '../lib/types'
 
@@ -125,6 +126,7 @@ export default function Dashboard() {
               <Link to="/segments" className="text-sm text-emerald-600">Kelola segmen</Link>
             </section>
           )}
+          <IncomeList incomes={detail.period.incomes ?? []} open={open} onChanged={reload} />
 
           {(detail.period.budgets ?? []).map((b) => (
             <BudgetCard key={b.id} budget={b} name={segments.find((s) => s.id === b.segment_id)?.name} open={open} onSaved={reload} />

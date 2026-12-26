@@ -2,7 +2,7 @@ export type Period = { id: number; month: number; year: number; status: 'open' |
 export type Segment = { id: number; name: string; is_active: boolean }
 export type Budget = { id: number; segment_id: number; allocated: number; expenses?: { amount: number }[] }
 export type PeriodDetail = {
-  period: Period & { budgets?: Budget[] }
+  period: Period & { budgets?: Budget[]; incomes?: { id: number; amount: number; note: string }[] }
   total_income: number
   total_allocated: number
   unallocated: number
