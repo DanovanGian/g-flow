@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand: #1f5560;
+}
+
 @layer base {
   body { @apply bg-slate-50 text-slate-800 antialiased; }
   button { cursor: pointer; }

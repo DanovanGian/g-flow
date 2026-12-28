@@ -55,6 +55,7 @@ func Setup(r *gin.Engine, db *gorm.DB) {
 	private.PUT("/notifications/:id/read", notification.Read)
 
 	private.GET("/savings", savings.Get)
+	private.GET("/transactions", handlers.Transactions(db))
 
 	private.GET("/wishlists", wishlist.List)
 	private.POST("/wishlists", wishlist.Create)

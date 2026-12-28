@@ -10,3 +10,13 @@ export type PeriodDetail = {
 
 export const rupiah = (n: number) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n)
+
+export type Transaction = {
+  id: string
+  type: 'income' | 'expense'
+  category: string
+  has_proof: boolean
+  note: string
+  amount: number
+  date: string
+}
