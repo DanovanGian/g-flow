@@ -3,7 +3,6 @@ import BudgetCard from '../components/BudgetCard'
 import IncomeList from '../components/IncomeList'
 import Modal from '../components/Modal'
 import MoneyInput from '../components/MoneyInput'
-import Notifications from '../components/Notifications'
 import { api } from '../lib/api'
 import { rupiah, type Period, type PeriodDetail, type Segment } from '../lib/types'
 
@@ -12,7 +11,7 @@ type ModalState = { type: 'income' } | { type: 'budget'; choice: string; allocat
 const monthName = (p: { month: number; year: number }) =>
   new Date(p.year, p.month - 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })
 
-export default function Dashboard() {
+export default function Budget() {
   const [periods, setPeriods] = useState<Period[]>([])
   const [periodId, setPeriodId] = useState<number>()
   const [segments, setSegments] = useState<Segment[]>([])
@@ -84,17 +83,22 @@ export default function Dashboard() {
 
   return (
     <>
-      <Notifications data={detail} />
-      {error && !modal && <p className="text-sm text-red-600">{error}</p>}
-
-      {periods.length > 0 && (
-        <div className="flex items-center gap-2">
-          <select value={periodId ?? ''} onChange={(e) => setPeriodId(Number(e.target.value))} className="input !w-auto font-semibold">
-            {periods.map((p) => <option key={p.id} value={p.id}>{monthName(p)}</option>)}
-          </select>
-          {detail && !open && <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold">Sudah ditutup</span>}
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="mr-auto">
+          <h1 className="text-2xl font-bold">Anggaran</h1>
+          <p className="text-sm text-slate-500">Atur pemasukan, alokasi, dan pengeluaran per periode.</p>
         </div>
-      )}
+        {periods.length > 0 && (
+          <div className="flex items-center gap-2">
+            <select value={periodId ?? ''} onChange={(e) => setPeriodId(Number(e.target.value))} className="input !w-auto !py-2 font-semibold">
+              {periods.map((p) => <option key={p.id} value={p.id}>{monthName(p)}</option>)}
+            </select>
+            {detail && !open && <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold">Sudah ditutup</span>}
+          </div>
+        )}
+      </div>
+
+      {error && !modal && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
       {!hasCurrent && (
         <section className="card text-center">
@@ -105,13 +109,13 @@ export default function Dashboard() {
 
       {detail && (
         <>
-          <section className="rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 p-6 text-white shadow-lg">
-            <p className="text-sm text-emerald-100">Sisa anggaran</p>
+          <section className="rounded-2xl bg-brand p-6 text-white shadow-sm">
+            <p className="text-sm text-white/80">Sisa anggaran</p>
             <p className="text-4xl font-bold">{rupiah(detail.total_allocated - spent)}</p>
             <div className="mt-5 grid grid-cols-3 gap-2 text-sm">
-              <div><p className="text-emerald-100">Pemasukan</p><b>{rupiah(detail.total_income)}</b></div>
-              <div><p className="text-emerald-100">Terpakai</p><b>{rupiah(spent)}</b></div>
-              <div><p className="text-emerald-100">Belum dibagi</p><b>{rupiah(detail.unallocated)}</b></div>
+              <div><p className="text-white/80">Pemasukan</p><b>{rupiah(detail.total_income)}</b></div>
+              <div><p className="text-white/80">Terpakai</p><b>{rupiah(spent)}</b></div>
+              <div><p className="text-white/80">Belum dibagi</p><b>{rupiah(detail.unallocated)}</b></div>
             </div>
           </section>
 

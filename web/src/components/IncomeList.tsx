@@ -16,14 +16,14 @@ export default function IncomeList({ incomes, open, onChanged }: Props) {
   if (!incomes.length) return null
 
   return (
-    <details className="rounded-2xl bg-white p-4 shadow">
+    <details className="card">
       <summary className="font-semibold">Daftar pemasukan ({incomes.length})</summary>
       {incomes.map((i) => (
         <div key={i.id} className="mt-2 flex gap-3 border-t border-slate-100 pt-2 text-sm">
           <span className="flex-1">{i.note || 'Tanpa catatan'}: {rupiah(i.amount)}</span>
           {open && (
             <>
-              <button onClick={() => run(() => editEntry(`/incomes/${i.id}`, i))} className="text-emerald-600">Ubah</button>
+              <button onClick={() => run(() => editEntry(`/incomes/${i.id}`, i))} className="text-brand">Ubah</button>
               <button onClick={() => run(() => removeEntry(`/incomes/${i.id}`))} className="text-red-600">Hapus</button>
             </>
           )}

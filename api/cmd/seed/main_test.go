@@ -5,7 +5,34 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
+
+func TestDemoSampleDateFallsWithinCurrentWeek(t *testing.T) {
+	location := time.FixedZone("WIB", 7*60*60)
+	tests := []struct {
+		name string
+		now  time.Time
+		want string
+	}{
+		{name: "Monday", now: time.Date(2026, time.December, 28, 10, 0, 0, 0, location), want: "2026-12-28"},
+		{name: "Sunday crossing year", now: time.Date(2027, time.January, 3, 10, 0, 0, 0, location), want: "2026-12-28"},
+		{name: "next Monday", now: time.Date(2027, time.January, 4, 10, 0, 0, 0, location), want: "2027-01-04"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			start := demoWeekStart(test.now)
+			sample := demoSampleDate(test.now)
+			if got := start.Format("2006-01-02"); got != test.want {
+				t.Fatalf("demoWeekStart() = %s, want %s", got, test.want)
+			}
+			if sample.Before(start) || !sample.Before(start.AddDate(0, 0, 7)) {
+				t.Fatalf("demo sample date %s is outside week starting %s", sample, start)
+			}
+		})
+	}
+}
 
 func TestWriteDemoProofCreatesPdf(t *testing.T) {
 	workingDirectory, err := os.Getwd()

@@ -8,7 +8,6 @@ import { rupiah, type Transaction } from '../lib/types'
 const control = 'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm'
 
 export default function Expenses() {
-  const [now] = useState(() => new Date())
   const [items, setItems] = useState<Transaction[]>([])
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
@@ -30,11 +29,6 @@ export default function Expenses() {
     return () => { cancelled = true }
   }, [])
 
-  const monthItems = items.filter((item) => {
-    const date = new Date(item.date)
-    return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear()
-  })
-  const monthTotal = monthItems.reduce((total, item) => total + Math.abs(item.amount), 0)
   const categories = [...new Set(items.map((item) => item.category))].sort((a, b) => a.localeCompare(b, 'id'))
   const rows = items
     .filter((item) => category === 'all' || item.category === category)
@@ -63,19 +57,6 @@ export default function Expenses() {
       </div>
 
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <section className="card">
-          <p className="text-sm text-slate-500">Pengeluaran bulan ini</p>
-          <p className="mt-2 text-2xl font-bold">{rupiah(monthTotal)}</p>
-          <p className="mt-1 text-xs text-slate-500">{now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}</p>
-        </section>
-        <section className="card">
-          <p className="text-sm text-slate-500">Transaksi bulan ini</p>
-          <p className="mt-2 text-2xl font-bold">{monthItems.length}</p>
-          <p className="mt-1 text-xs text-slate-500">Semua kategori pengeluaran</p>
-        </section>
-      </div>
 
       <section className="card">
         <div className="flex flex-wrap items-center gap-2">

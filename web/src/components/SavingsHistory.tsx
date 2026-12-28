@@ -31,12 +31,12 @@ export default function SavingsHistory({ data }: { data: unknown }) {
   }
 
   return (
-    <section className="rounded-2xl bg-white p-4 shadow">
-      <b>Riwayat tabungan</b>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      {!items.length && <p className="mt-2 text-sm text-slate-500">Belum ada. Riwayat muncul setelah tutup bulan.</p>}
+    <section className="card space-y-3">
+      <h2 className="font-bold">Riwayat tabungan</h2>
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {!items.length && <p className="text-sm text-slate-500">Belum ada. Riwayat muncul setelah tutup bulan.</p>}
       {items.map((t) => (
-        <div key={t.id} className="mt-2 flex justify-between border-t border-slate-100 pt-2 text-sm">
+        <div key={t.id} className="flex justify-between border-t border-slate-100 pt-3 text-sm">
           <div>
             <p>{labels[t.type] ?? t.type}</p>
             <p className="text-slate-400">{detail(t)}</p>

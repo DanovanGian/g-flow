@@ -62,7 +62,7 @@ func main() {
 	err = seedDemoData(db, user.ID, time.Now())
 	switch {
 	case errors.Is(err, errAlreadySeeded):
-		log.Printf("data demo sudah tersedia untuk %s", email)
+		log.Printf("data demo sudah tersedia untuk %s; transaksi Cash Flow minggu ini sudah dipastikan ada", email)
 	case errors.Is(err, errHasData):
 		log.Fatal(err, "; gunakan akun khusus untuk demo agar data pribadi tidak tercampur")
 	case err != nil:
@@ -76,6 +76,7 @@ func seedDemoData(db *gorm.DB, userID uint, now time.Time) error {
 	proofName := ""
 	proofCreated := false
 	var proofErr error
+	alreadySeeded := false
 	err := db.Transaction(func(tx *gorm.DB) error {
 		var seeded int64
 		if err := tx.Model(&models.Segment{}).
@@ -84,7 +85,11 @@ func seedDemoData(db *gorm.DB, userID uint, now time.Time) error {
 			return err
 		}
 		if seeded > 0 {
-			return errAlreadySeeded
+			if err := ensureCurrentWeekTransactions(tx, userID, now); err != nil {
+				return err
+			}
+			alreadySeeded = true
+			return nil
 		}
 
 		tables := []any{
@@ -258,14 +263,127 @@ func seedDemoData(db *gorm.DB, userID uint, now time.Time) error {
 		}).Error; err != nil {
 			return err
 		}
-		return nil
+		return ensureCurrentWeekTransactions(tx, userID, now)
 	})
 	if err != nil && proofCreated {
 		if cleanupErr := os.Remove(filepath.Join("uploads", proofName)); cleanupErr != nil && !errors.Is(cleanupErr, os.ErrNotExist) {
 			return errors.Join(err, fmt.Errorf("gagal menghapus bukti demo sementara: %w", cleanupErr))
 		}
 	}
+	if err == nil && alreadySeeded {
+		return errAlreadySeeded
+	}
 	return err
+}
+
+func ensureCurrentWeekTransactions(tx *gorm.DB, userID uint, now time.Time) error {
+	var segments []models.Segment
+	if err := tx.Where("user_id = ? AND name LIKE ?", userID, "Demo - %").Find(&segments).Error; err != nil {
+		return fmt.Errorf("gagal mencari segmen demo: %w", err)
+	}
+
+	var foodSegment *models.Segment
+	for i := range segments {
+		if segments[i].Name == "Demo - Makanan" {
+			foodSegment = &segments[i]
+		}
+	}
+	if foodSegment == nil {
+		return errors.New("segmen Demo - Makanan tidak ditemukan pada akun demo")
+	}
+
+	currentMonth := time.Date(now.Year(), now.Month(), 1, 12, 0, 0, 0, now.Location())
+	var period models.Period
+	err := tx.Where("user_id = ? AND month = ? AND year = ?", userID, int(currentMonth.Month()), currentMonth.Year()).
+		First(&period).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		period = models.Period{UserID: userID, Month: int(currentMonth.Month()), Year: currentMonth.Year(), Status: "open"}
+		if err := tx.Create(&period).Error; err != nil {
+			return fmt.Errorf("gagal membuat periode demo bulan ini: %w", err)
+		}
+	} else if err != nil {
+		return fmt.Errorf("gagal mencari periode demo bulan ini: %w", err)
+	}
+
+	var foodBudget models.Budget
+	for _, segment := range segments {
+		var budget models.Budget
+		err := tx.Where("period_id = ? AND segment_id = ?", period.ID, segment.ID).First(&budget).Error
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			budget = models.Budget{
+				PeriodID: period.ID, SegmentID: segment.ID,
+				Allocated: demoBudgetAllocation(segment.Name),
+			}
+			if err := tx.Create(&budget).Error; err != nil {
+				return fmt.Errorf("gagal menyiapkan anggaran demo: %w", err)
+			}
+		} else if err != nil {
+			return fmt.Errorf("gagal mencari anggaran demo: %w", err)
+		}
+		if segment.ID == foodSegment.ID {
+			foodBudget = budget
+		}
+	}
+
+	weekStart := demoWeekStart(now)
+	sampleDate := demoSampleDate(now)
+	weekKey := weekStart.Format("2006-01-02")
+	incomeNote := fmt.Sprintf("Demo Cash Flow %s - Pemasukan", weekKey)
+	expenseNote := fmt.Sprintf("Demo Cash Flow %s - Pengeluaran", weekKey)
+
+	var count int64
+	if err := tx.Model(&models.Income{}).
+		Where("period_id = ? AND note = ?", period.ID, incomeNote).
+		Count(&count).Error; err != nil {
+		return fmt.Errorf("gagal memeriksa transaksi demo: %w", err)
+	}
+	if count == 0 {
+		income := models.Income{PeriodID: period.ID, Amount: 2_000_000, Note: incomeNote, ReceivedAt: sampleDate}
+		if err := tx.Create(&income).Error; err != nil {
+			return fmt.Errorf("gagal membuat pemasukan demo minggu ini: %w", err)
+		}
+	}
+
+	count = 0
+	if err := tx.Model(&models.Expense{}).
+		Where("budget_id = ? AND note = ?", foodBudget.ID, expenseNote).
+		Count(&count).Error; err != nil {
+		return fmt.Errorf("gagal memeriksa transaksi demo: %w", err)
+	}
+	if count == 0 {
+		reason := "Data demo minggu berjalan"
+		expense := models.Expense{
+			BudgetID: foodBudget.ID, Amount: 350_000, Note: expenseNote,
+			SpentAt: sampleDate, NoProofReason: &reason,
+		}
+		if err := tx.Create(&expense).Error; err != nil {
+			return fmt.Errorf("gagal membuat pengeluaran demo minggu ini: %w", err)
+		}
+	}
+	return nil
+}
+
+func demoBudgetAllocation(segmentName string) int64 {
+	switch segmentName {
+	case "Demo - Hunian":
+		return 5_500_000
+	case "Demo - Makanan":
+		return 4_000_000
+	case "Demo - Transportasi":
+		return 2_000_000
+	default:
+		return 1_000_000
+	}
+}
+
+func demoWeekStart(now time.Time) time.Time {
+	day := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	daysSinceMonday := (int(day.Weekday()) + 6) % 7
+	return day.AddDate(0, 0, -daysSinceMonday)
+}
+
+func demoSampleDate(now time.Time) time.Time {
+	return time.Date(now.Year(), now.Month(), now.Day(), 12, 0, 0, 0, now.Location())
 }
 
 func writeDemoProof() (string, bool, error) {

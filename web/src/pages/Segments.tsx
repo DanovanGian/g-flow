@@ -41,21 +41,28 @@ export default function Segments() {
   }
 
   return (
-    <section className="space-y-3 rounded-2xl bg-white p-4 shadow">
-      <form onSubmit={add} className="flex gap-2">
-        <input name="name" placeholder="Nama segmen (mis. Makan)" required maxLength={50} className="flex-1 rounded-lg border border-slate-300 px-3 py-2" />
-        <button className="rounded-lg bg-emerald-600 px-4 py-2 text-white">Tambah</button>
-      </form>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      {segments.map((s) => (
-        <div key={s.id} className="flex gap-3 border-t border-slate-100 pt-2">
-          <span className={`flex-1 ${s.is_active ? '' : 'text-slate-400 line-through'}`}>{s.name}</span>
-          <button onClick={() => rename(s)} className="text-emerald-600">Ubah</button>
-          <button onClick={() => update(s, { is_active: !s.is_active })} className="text-slate-500">
-            {s.is_active ? 'Nonaktifkan' : 'Aktifkan'}
-          </button>
-        </div>
-      ))}
-    </section>
+    <>
+      <div>
+        <h1 className="text-2xl font-bold">Segmen</h1>
+        <p className="text-sm text-slate-500">Kelola kategori yang digunakan untuk membagi anggaran.</p>
+      </div>
+      <section className="card space-y-3">
+        <form onSubmit={add} className="flex flex-wrap gap-2">
+          <input name="name" placeholder="Nama segmen (mis. Makan)" required maxLength={50} className="input !w-auto min-w-48 flex-1 !py-2" />
+          <button className="btn-primary !py-2">Tambah segmen</button>
+        </form>
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {segments.map((s) => (
+          <div key={s.id} className="flex items-center gap-2 border-t border-slate-100 pt-3">
+            <span className={`mr-auto ${s.is_active ? 'font-medium' : 'text-slate-400 line-through'}`}>{s.name}</span>
+            <button onClick={() => rename(s)} className="btn-secondary !px-3 !py-1.5 text-sm">Ubah</button>
+            <button onClick={() => update(s, { is_active: !s.is_active })} className="btn-secondary !px-3 !py-1.5 text-sm">
+              {s.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+            </button>
+          </div>
+        ))}
+        {!segments.length && !error && <p className="text-sm text-slate-500">Belum ada segmen. Tambahkan kategori pertama untuk mulai mengatur anggaran.</p>}
+      </section>
+    </>
   )
 }

@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api } from '../lib/api'
 import { rupiah } from '../lib/types'
-import SavingsHistory from "../components/SavingsHistory"
+import SavingsHistory from '../components/SavingsHistory'
 
 type Item = { id: number; name: string; price: number; priority: number; collected: number; shortage: number }
-
-const input = 'rounded-lg border border-slate-300 px-3 py-2'
 
 export default function SavingsPage() {
   const [balance, setBalance] = useState(0)
@@ -55,21 +53,25 @@ export default function SavingsPage() {
 
   return (
     <>
-      <section className="rounded-2xl bg-emerald-600 p-4 text-white shadow">
-        <p className="text-sm">Total tabungan</p>
-        <b className="text-2xl">{rupiah(balance)}</b>
-      </section>
+      <div>
+        <h1 className="text-2xl font-bold">Tabungan</h1>
+        <p className="text-sm text-slate-500">Lihat perkembangan saldo dan target wishlist.</p>
+      </div>
 
-      <section className="space-y-3 rounded-2xl bg-white p-4 shadow">
+      <section className="card space-y-4">
+        <div className="rounded-xl bg-brand p-4 text-white">
+          <p className="text-sm text-white/80">Total tabungan</p>
+          <b className="text-2xl">{rupiah(balance)}</b>
+        </div>
         <form onSubmit={add} className="flex flex-wrap gap-2">
-          <input name="name" placeholder="Barang impian" required maxLength={100} className={input} />
-          <input name="price" type="number" min="1" placeholder="Harga" required className={input} />
-          <button className="rounded-lg bg-emerald-600 px-4 py-2 text-white">Tambah wishlist</button>
+          <input name="name" placeholder="Barang impian" required maxLength={100} className="input min-w-48 flex-1 !py-2" />
+          <input name="price" type="number" min="1" placeholder="Harga" required className="input w-40 !py-2" />
+          <button className="btn-primary !py-2">Tambah wishlist</button>
         </form>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
         {items.map((w) => (
-          <div key={w.id} className="space-y-1 border-t border-slate-100 pt-2">
+          <div key={w.id} className="space-y-2 border-t border-slate-100 pt-3">
             <div className="flex items-center gap-2">
               <input
                 key={w.priority}
@@ -78,13 +80,14 @@ export default function SavingsPage() {
                 defaultValue={w.priority}
                 onBlur={(e) => changePriority(w, Number(e.target.value))}
                 title="Prioritas"
-                className="w-14 rounded border border-slate-300 px-2"
+                aria-label={`Prioritas ${w.name}`}
+                className="input w-16 !px-2 !py-1 text-center"
               />
               <b className="flex-1">{w.name}</b>
               <span>{rupiah(w.price)}</span>
             </div>
             <div className="h-2 rounded-full bg-slate-200">
-              <div className="h-2 rounded-full bg-emerald-500" style={{ width: `${(w.collected / w.price) * 100}%` }} />
+              <div className="h-2 rounded-full bg-brand" style={{ width: `${Math.min((w.collected / w.price) * 100, 100)}%` }} />
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-slate-500">{w.shortage ? `Kurang ${rupiah(w.shortage)}` : 'Sudah cukup!'}</span>
@@ -92,12 +95,12 @@ export default function SavingsPage() {
                 {balance >= w.price && (
                   <button
                     onClick={() => confirm(`Beli ${w.name}?`) && run(() => api(`/wishlists/${w.id}/buy`, { method: 'POST' }))}
-                    className="text-emerald-600"
+                    className="font-medium text-brand"
                   >
                     Beli
                   </button>
                 )}
-                <button onClick={() => run(() => api(`/wishlists/${w.id}`, { method: 'DELETE' }))} className="text-red-600">
+                <button onClick={() => run(() => api(`/wishlists/${w.id}`, { method: 'DELETE' }))} className="font-medium text-red-600">
                   Hapus
                 </button>
               </div>

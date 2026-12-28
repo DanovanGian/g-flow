@@ -29,4 +29,6 @@ SEED_EMAIL=demo@example.test SEED_PASSWORD='password-demo-kamu' go run ./cmd/see
 
 Seeder membuat akun jika belum ada, lalu mengisi anggaran dua bulan, pemasukan/pengeluaran (termasuk satu bukti PDF demo), tabungan, wishlist, notifikasi, invoice, dan jadwal pembayaran. Gunakan password minimal 8 karakter untuk akun baru. Setelah selesai, masuk ke aplikasi dengan email dan password tersebut.
 
+Seeder dapat dijalankan ulang dengan email yang sama untuk melengkapi transaksi Cash Flow minggu berjalan pada akun demo lama. Proses ini idempoten dan tidak mengubah password atau mengisi akun non-demo.
+
 Seeder tidak menghapus data. Seeder menolak akun yang sudah berisi data dan aman dijalankan ulang untuk akun demo yang sudah diisi. Jika email sudah terdaftar, password akun tidak diubah.

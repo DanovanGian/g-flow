@@ -186,30 +186,6 @@ export default function Reports() {
             )}
           </section>
 
-          <section className="card">
-            <h2 className="font-bold">Rincian transaksi</h2>
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[38rem] text-left text-sm">
-                <thead className="text-slate-500">
-                  <tr>{['Tanggal', 'Jenis', 'Kategori', 'Catatan', 'Jumlah'].map((heading) => <th key={heading} className="py-2 font-medium">{heading}</th>)}</tr>
-                </thead>
-                <tbody>
-                  {rows.map((item) => (
-                    <tr key={item.id} className="border-t border-slate-100">
-                      <td className="py-3">{new Date(item.date).toLocaleDateString('id-ID', { dateStyle: 'medium' })}</td>
-                      <td className={item.type === 'income' ? 'text-emerald-600' : 'text-red-600'}>{item.type === 'income' ? 'Masuk' : 'Keluar'}</td>
-                      <td>{item.category}</td>
-                      <td>{item.note || '—'}</td>
-                      <td className={item.type === 'income' ? 'text-emerald-600' : 'text-red-600'}>
-                        {item.type === 'income' ? '+' : '−'}{rupiah(Math.abs(item.amount))}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {!rows.length && <p className="py-4 text-center text-sm text-slate-500">Tidak ada transaksi pada periode ini.</p>}
-            </div>
-          </section>
         </>
       )}
     </>

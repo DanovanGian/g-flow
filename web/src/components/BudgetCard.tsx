@@ -19,7 +19,7 @@ export default function BudgetCard({ budget, name, open, onSaved, onEdit }: Prop
   const spent = (budget.expenses ?? []).reduce((sum, x) => sum + x.amount, 0)
   const rest = budget.allocated - spent
   const percent = Math.round((spent / budget.allocated) * 100)
-  const color = percent >= 100 ? 'bg-red-500' : percent >= 80 ? 'bg-amber-500' : 'bg-emerald-500'
+  const color = percent >= 100 ? 'bg-red-500' : percent >= 80 ? 'bg-amber-500' : 'bg-brand'
 
   const loadHistory = async () => setHistory(await api<Expense[]>(`/budgets/${budget.id}/expenses`))
 

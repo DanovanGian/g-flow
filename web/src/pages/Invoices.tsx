@@ -167,7 +167,7 @@ export default function Invoices() {
       <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto">
           <h1 className="text-2xl font-bold">Invoices</h1>
-          <p className="text-sm text-slate-500">Pantau tagihan yang perlu dibayar dan pemasukan yang perlu ditagih.</p>
+          <p className="text-sm text-slate-500">Kelola dokumen tagihan formal yang perlu dibayar atau ditagih.</p>
         </div>
         <button onClick={startCreate} className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white">
           <Plus size={16} /> Tambah invoice

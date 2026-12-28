@@ -153,7 +153,9 @@ export default function UpcomingPayments() {
       <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto">
           <h1 className="text-2xl font-bold">Upcoming Payments</h1>
-          <p className="text-sm text-slate-500">Jadwalkan tagihan dan pengingat pembayaran.</p>
+          <p className="text-sm text-slate-500">
+            Atur pengingat pembayaran rutin atau non-invoice; kelola dokumen tagihan di <Link to="/invoices" className="font-semibold text-brand">Invoices</Link>.
+          </p>
         </div>
         <button onClick={startCreate} className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white">
           <Plus size={16} /> Tambah jadwal
