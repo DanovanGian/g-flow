@@ -19,7 +19,7 @@ export default function CashflowChart({ items }: { items: Transaction[] }) {
 
   const between = (from: Date, to: Date) =>
     items.filter((t) => t.type === type && new Date(t.date) >= from && new Date(t.date) < to)
-  const sum = (list: Transaction[]) => list.reduce((s, t) => s + t.amount, 0)
+  const sum = (list: Transaction[]) => list.reduce((s, t) => s + Math.abs(t.amount), 0)
 
   const current = between(start, end)
   const total = sum(current)
@@ -50,7 +50,7 @@ export default function CashflowChart({ items }: { items: Transaction[] }) {
   }
   current.forEach((t) => {
     const row = rowByDay.get(new Date(t.date).toDateString())
-    if (row) row[`s${indexOf(t.category)}`] = Number(row[`s${indexOf(t.category)}`]) + t.amount
+    if (row) row[`s${indexOf(t.category)}`] = Number(row[`s${indexOf(t.category)}`]) + Math.abs(t.amount)
   })
 
   const tab = (active: boolean) => `rounded-lg px-4 py-1.5 text-sm font-medium ${active ? 'bg-white shadow' : 'text-slate-500'}`

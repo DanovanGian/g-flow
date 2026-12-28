@@ -6,27 +6,15 @@ import CashflowChart from '../components/CashflowChart'
 import Notifications from '../components/Notifications'
 import RecentTable from '../components/RecentTable'
 import { api } from '../lib/api'
+import { downloadTransactionsCsv } from '../lib/csv'
 import { rupiah, type Transaction } from '../lib/types'
 
 const sum = (list: Transaction[], type: Transaction['type']) =>
-  list.filter((t) => t.type === type).reduce((s, t) => s + t.amount, 0)
+  list.filter((t) => t.type === type).reduce((s, t) => s + (type === 'expense' ? Math.abs(t.amount) : t.amount), 0)
 
 const inMonth = (t: Transaction, month: Date) => {
   const d = new Date(t.date)
   return d.getMonth() === month.getMonth() && d.getFullYear() === month.getFullYear()
-}
-
-function downloadCsv(items: Transaction[]) {
-  // Tanda ' mencegah teks dijalankan sebagai rumus di spreadsheet.
-  const cell = (v: string | number) => {
-    const s = String(v)
-    return `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replaceAll('"', '""')}"`
-  }
-  const rows = [['Tanggal', 'Jenis', 'Kategori', 'Catatan', 'Jumlah'], ...items.map((t) => [t.date, t.type, t.category, t.note, t.amount])]
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([rows.map((r) => r.map(cell).join(',')).join('\n')], { type: 'text/csv' }))
-  link.download = 'g-flow-report.csv'
-  link.click()
 }
 
 function insights(current: Transaction[], previous: Transaction[]) {
@@ -82,7 +70,8 @@ export default function CashFlow() {
     trend.push({ day, Masuk: income, Keluar: expense })
   }
 
-  const biggest = (type: Transaction['type']) => current.filter((t) => t.type === type).sort((a, b) => b.amount - a.amount)[0]
+  const biggest = (type: Transaction['type']) => current.filter((t) => t.type === type)
+    .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))[0]
   const categories = [...new Set(current.filter((t) => t.type === 'expense').map((t) => t.category))].map((name) => {
     const list = current.filter((t) => t.type === 'expense' && t.category === name)
     return { name, count: list.length, total: sum(list, 'expense') }
@@ -105,7 +94,7 @@ export default function CashFlow() {
           <h1 className="text-2xl font-bold">Cash Flow</h1>
           <p className="text-sm text-slate-500">Pantau pemasukan dan pengeluaranmu.</p>
         </div>
-        <button onClick={() => downloadCsv(items)} className="btn-secondary flex items-center gap-2 !py-2 text-sm"><FileText size={16} /> Buat laporan</button>
+        <button onClick={() => downloadTransactionsCsv(items)} className="btn-secondary flex items-center gap-2 !py-2 text-sm"><FileText size={16} /> Buat laporan</button>
         <Link to="/budget" className="flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white"><Plus size={16} /> Atur anggaran</Link>
       </div>
 

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { api } from '../lib/api'
+import { openExpenseProof } from '../lib/expenseProof'
 import { rupiah, type Budget } from '../lib/types'
 import ExpenseRow from './ExpenseRow'
 import Modal from './Modal'
@@ -46,16 +47,11 @@ export default function BudgetCard({ budget, name, open, onSaved, onEdit }: Prop
   }
 
   async function showProof(id: number) {
-    const tab = window.open()
-    const res = await fetch(`/api/expenses/${id}/proof`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-    })
-    if (!res.ok) {
-      tab?.close()
-      setError('Bukti tidak bisa dibuka')
-      return
+    try {
+      await openExpenseProof(id)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Bukti tidak bisa dibuka.')
     }
-    if (tab) tab.location.href = URL.createObjectURL(await res.blob())
   }
 
   const tab = (active: boolean) =>

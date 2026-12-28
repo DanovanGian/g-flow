@@ -19,6 +19,8 @@ func Setup(r *gin.Engine, db *gorm.DB) {
 	notification := &handlers.NotificationHandler{DB: db}
 	savings := &handlers.SavingsHandler{DB: db}
 	wishlist := &handlers.WishlistHandler{DB: db}
+	invoice := &handlers.InvoiceHandler{DB: db}
+	upcomingPayment := &handlers.UpcomingPaymentHandler{DB: db}
 
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
@@ -56,6 +58,18 @@ func Setup(r *gin.Engine, db *gorm.DB) {
 
 	private.GET("/savings", savings.Get)
 	private.GET("/transactions", handlers.Transactions(db))
+
+	private.GET("/invoices", invoice.List)
+	private.POST("/invoices", invoice.Create)
+	private.PUT("/invoices/:id", invoice.Update)
+	private.PUT("/invoices/:id/status", invoice.SetStatus)
+	private.DELETE("/invoices/:id", invoice.Delete)
+
+	private.GET("/upcoming-payments", upcomingPayment.List)
+	private.POST("/upcoming-payments", upcomingPayment.Create)
+	private.PUT("/upcoming-payments/:id", upcomingPayment.Update)
+	private.POST("/upcoming-payments/:id/complete", upcomingPayment.Complete)
+	private.DELETE("/upcoming-payments/:id", upcomingPayment.Delete)
 
 	private.GET("/wishlists", wishlist.List)
 	private.POST("/wishlists", wishlist.Create)

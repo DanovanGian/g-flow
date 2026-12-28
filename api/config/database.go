@@ -19,6 +19,7 @@ func ConnectDB() *gorm.DB {
 		&models.User{}, &models.Period{}, &models.Segment{},
 		&models.Budget{}, &models.Income{}, &models.Expense{},
 		&models.SavingsTx{}, &models.Wishlist{}, &models.Notification{},
+		&models.Invoice{}, &models.UpcomingPayment{},
 	); err != nil {
 		log.Fatal("gagal migrasi: ", err)
 	}

@@ -1,15 +1,7 @@
 import { useState } from 'react'
 import { Download } from 'lucide-react'
+import { openExpenseProof } from '../lib/expenseProof'
 import { rupiah, type Transaction } from '../lib/types'
-
-async function openProof(id: string) {
-  const tab = window.open()
-  const res = await fetch(`/api/expenses/${id.replace('expense-', '')}/proof`, {
-    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-  })
-  if (!res.ok) return tab?.close()
-  if (tab) tab.location.href = URL.createObjectURL(await res.blob())
-}
 
 const control = 'rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm'
 
@@ -59,11 +51,11 @@ export default function RecentTable({ items }: { items: Transaction[] }) {
                 </td>
                 <td><span className="rounded-lg border border-slate-200 px-2 py-1 text-xs">{t.category}</span></td>
                 <td className={t.type === 'income' ? 'text-emerald-600' : 'text-red-600'}>
-                  {t.type === 'income' ? '+' : '-'}{rupiah(t.amount)}
+                  {t.type === 'income' ? '+' : '-'}{rupiah(Math.abs(t.amount))}
                 </td>
                 <td>
                   {t.has_proof ? (
-                    <button onClick={() => openProof(t.id)} className="flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs">
+                    <button onClick={() => openExpenseProof(t.id).catch((err: Error) => alert(err.message))} className="flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs">
                       <Download size={14} /> Lihat
                     </button>
                   ) : <span className="text-slate-400">-</span>}

@@ -7,7 +7,10 @@ import { api } from '../lib/api'
 import { rupiah, type Period, type PeriodDetail, type Transaction } from '../lib/types'
 
 const sum = (items: Transaction[], type: Transaction['type']) =>
-  items.filter((item) => item.type === type).reduce((total, item) => total + item.amount, 0)
+  items.filter((item) => item.type === type).reduce(
+    (total, item) => total + (type === 'expense' ? Math.abs(item.amount) : item.amount),
+    0,
+  )
 
 export default function Dashboard() {
   const [now] = useState(() => new Date())
