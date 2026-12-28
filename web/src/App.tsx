@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router'
 import Layout from './components/Layout'
 import AuthPage from './pages/AuthPage'
+import ComingSoon from './pages/ComingSoon'
 import Dashboard from './pages/Dashboard'
 import SavingsPage from './pages/SavingsPage'
 import Segments from './pages/Segments'
@@ -11,6 +12,11 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<Dashboard />} />
+          <Route path="/cashflow" element={<ComingSoon title="Cashflow" />} />
+          <Route path="/invoices" element={<ComingSoon title="Invoices" />} />
+          <Route path="/expenses" element={<ComingSoon title="Expenses" />} />
+          <Route path="/report" element={<ComingSoon title="Report" />} />
+          <Route path="/upcoming" element={<ComingSoon title="Upcoming Payments" />} />
           <Route path="/savings" element={<SavingsPage />} />
           <Route path="/segments" element={<Segments />} />
         </Route>
